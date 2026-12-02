@@ -1,6 +1,7 @@
-import { Download, Search } from 'lucide-react';
+import { Clock, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { Button, Card, SegmentedControl } from '../components/ui';
 import { useTradingStore } from '../store/useTradingStore';
 import { ExitReason } from '../types/trading';
 import {
@@ -103,172 +104,174 @@ export function HistoryPage() {
   };
 
   return (
-    <div className="space-y-5">
-      {/* Summary Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-white/[0.08] bg-[#111216] p-4">
-          <div className="text-xs text-zinc-400">Closed Trades</div>
-          <div className="mt-1.5 font-mono text-xl font-semibold text-zinc-100 tabular-nums">
-            {filteredTrades.length}
-            <span className="ml-2 text-xs font-normal text-zinc-500">
+    <div className="space-y-6">
+      {/* Page Title */}
+      <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <div>
+          <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight text-[var(--text-primary)]">
+            History
+          </h1>
+          <p className="mt-1 text-[14px] text-[var(--text-secondary)]">
+            Completed paper trades including simulated slippage and fees.
+          </p>
+        </div>
+
+        <Button variant="secondary" size="sm" onClick={handleExportCsv}>
+          Export CSV
+        </Button>
+      </div>
+
+      {/* Plain Hairline Summary Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 py-4 border-t border-b border-[var(--border-hairline)]">
+        <div>
+          <div className="text-[12px] text-[var(--text-secondary)]">Closed trades</div>
+          <div className="mt-1 text-[18px] font-medium text-[var(--text-primary)] tabular-nums">
+            {filteredTrades.length}{' '}
+            <span className="text-[13px] font-normal text-[var(--text-secondary)]">
               ({summary.wins} wins)
             </span>
           </div>
         </div>
-        <div className="rounded-xl border border-white/[0.08] bg-[#111216] p-4">
-          <div className="text-xs text-zinc-400">Realized Net P&amp;L</div>
+        <div>
+          <div className="text-[12px] text-[var(--text-secondary)]">Realized net P&amp;L</div>
           <div
-            className={`mt-1.5 font-mono text-xl font-semibold tabular-nums ${
-              summary.realizedPnl >= 0 ? 'text-emerald-400' : 'text-red-400'
-            }`}
+            className="mt-1 text-[18px] font-medium tabular-nums"
+            style={{
+              color: summary.realizedPnl >= 0 ? 'var(--gain)' : 'var(--loss)',
+            }}
           >
             {formatSignedUsd(summary.realizedPnl)}
           </div>
         </div>
-        <div className="rounded-xl border border-white/[0.08] bg-[#111216] p-4">
-          <div className="text-xs text-zinc-400">Total Simulated Fees</div>
-          <div className="mt-1.5 font-mono text-xl font-semibold text-zinc-100 tabular-nums">
+        <div>
+          <div className="text-[12px] text-[var(--text-secondary)]">Simulated fees</div>
+          <div className="mt-1 text-[18px] font-medium text-[var(--text-primary)] tabular-nums">
             {formatUsd(summary.totalFees)}
           </div>
         </div>
-        <div className="rounded-xl border border-white/[0.08] bg-[#111216] p-4">
-          <div className="text-xs text-zinc-400">Avg Hold Duration</div>
-          <div className="mt-1.5 font-mono text-xl font-semibold text-zinc-100 tabular-nums">
+        <div>
+          <div className="text-[12px] text-[var(--text-secondary)]">Average hold</div>
+          <div className="mt-1 text-[18px] font-medium text-[var(--text-primary)] tabular-nums">
             {filteredTrades.length > 0 ? formatDuration(summary.avgHold) : '—'}
           </div>
         </div>
       </div>
 
-      {/* Filter + Export Toolbar */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#111216] p-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-3 flex-1">
-          <div className="relative min-w-[200px] max-w-xs flex-1">
-            <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter by symbol..."
-              className="w-full pl-9 pr-3 py-2 rounded-lg border border-white/[0.08] bg-[#0B0C10] text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-violet-500"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#0B0C10] border border-white/[0.06] text-xs">
-            {(
-              [
-                { label: 'All', value: 'all' },
-                { label: 'Take Profit', value: 'take_profit' },
-                { label: 'Stop Loss', value: 'stop_loss' },
-                { label: 'Trailing Stop', value: 'trailing_stop' },
-                { label: 'Max Hold', value: 'max_hold_time' },
-                { label: 'Manual', value: 'manual_close' },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setReasonFilter(opt.value)}
-                className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                  reasonFilter === opt.value
-                    ? 'bg-violet-600/25 text-violet-200'
-                    : 'text-zinc-400 hover:text-zinc-200'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+      {/* Filters */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="relative w-full sm:w-[240px]">
+          <Search
+            size={15}
+            strokeWidth={1.5}
+            className="text-[var(--text-tertiary)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+          />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter by symbol"
+            className="w-full pl-9 pr-3 py-2 rounded-[10px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]"
+          />
         </div>
 
-        <button
-          type="button"
-          onClick={handleExportCsv}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.07] text-xs font-medium text-zinc-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-        >
-          <Download className="w-3.5 h-3.5" />
-          <span>Export CSV</span>
-        </button>
+        <SegmentedControl
+          value={reasonFilter}
+          onChange={setReasonFilter}
+          className="overflow-x-auto max-w-full"
+          options={[
+            { label: 'All', value: 'all' },
+            { label: 'Take profit', value: 'take_profit' },
+            { label: 'Stop loss', value: 'stop_loss' },
+            { label: 'Trailing', value: 'trailing_stop' },
+            { label: 'Max hold', value: 'max_hold_time' },
+            { label: 'Manual', value: 'manual_close' },
+          ]}
+        />
       </div>
 
-      {/* Closed Trades Table */}
-      <div className="rounded-xl border border-white/[0.08] bg-[#111216] overflow-hidden">
+      {/* Borderless Hairline Table */}
+      <Card className="overflow-hidden">
         {filteredTrades.length === 0 ? (
-          <div className="py-14 px-6 text-center">
-            <p className="text-sm font-medium text-zinc-300">No closed trades found</p>
-            <p className="text-xs text-zinc-500 mt-1">
+          <div className="py-14 px-6 text-center space-y-2">
+            <Clock
+              size={24}
+              strokeWidth={1.5}
+              className="mx-auto text-[var(--text-tertiary)]"
+            />
+            <p className="text-[14px] text-[var(--text-secondary)]">
               {closedTrades.length === 0
-                ? 'Closed paper trades will appear here as soon as the bot exits a position.'
-                : 'Try clearing your search or exit-reason filter.'}
+                ? 'Closed trades will appear here after the bot exits a position.'
+                : 'No closed trades match your active filters.'}
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-white/[0.08] text-[11px] font-medium text-zinc-400">
-                  <th className="py-3.5 px-4">Closed</th>
-                  <th className="py-3.5 px-4">Token</th>
-                  <th className="py-3.5 px-4">Chain</th>
-                  <th className="py-3.5 px-4 text-right">Entry</th>
-                  <th className="py-3.5 px-4 text-right">Exit</th>
-                  <th className="py-3.5 px-4 text-right">Size</th>
-                  <th className="py-3.5 px-4 text-right">Fees</th>
-                  <th className="py-3.5 px-4 text-right">Hold</th>
-                  <th className="py-3.5 px-4">Exit Reason</th>
-                  <th className="py-3.5 px-4 text-right">Net P&amp;L</th>
+                <tr className="sticky top-0 bg-[var(--bg-surface)] border-b border-[var(--border-hairline)] text-[12px] text-[var(--text-secondary)]">
+                  <th className="py-3.5 px-5 font-medium">Closed</th>
+                  <th className="py-3.5 px-4 font-medium">Token</th>
+                  <th className="py-3.5 px-4 font-medium">Chain</th>
+                  <th className="py-3.5 px-4 font-medium text-right">Entry</th>
+                  <th className="py-3.5 px-4 font-medium text-right">Exit</th>
+                  <th className="py-3.5 px-4 font-medium text-right">Size</th>
+                  <th className="py-3.5 px-4 font-medium text-right">Fees</th>
+                  <th className="py-3.5 px-4 font-medium text-right">Hold</th>
+                  <th className="py-3.5 px-4 font-medium">Reason</th>
+                  <th className="py-3.5 px-5 font-medium text-right">Net P&amp;L</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.05] text-sm">
+              <tbody className="divide-y divide-[var(--border-hairline)] text-[14px]">
                 {filteredTrades.map((trade) => {
                   const isWin = trade.pnlUsd >= 0;
                   return (
                     <tr
                       key={trade.id}
                       onClick={() => openTokenDrawer(trade.pairAddress)}
-                      className="hover:bg-white/[0.03] transition-colors cursor-pointer"
+                      className="h-[54px] hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
                     >
-                      <td className="py-3 px-4 font-mono text-xs text-zinc-400 tabular-nums whitespace-nowrap">
+                      <td className="px-5 text-[13px] text-[var(--text-secondary)] tabular-nums whitespace-nowrap">
                         {formatShortDateTime(trade.closedAt)}
                       </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
-                        <span className="font-semibold text-zinc-100">${trade.symbol}</span>
-                        <span className="ml-2 text-xs text-zinc-500 font-mono">
+                      <td className="px-4 whitespace-nowrap">
+                        <span className="font-medium text-[var(--text-primary)]">
+                          {trade.symbol}
+                        </span>
+                        <span className="ml-2 text-[12px] text-[var(--text-tertiary)] tabular-nums">
                           {trade.score}/100
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-xs text-zinc-400 whitespace-nowrap">
+                      <td className="px-4 text-[13px] text-[var(--text-secondary)] whitespace-nowrap">
                         {formatChainName(trade.chainId)}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono text-xs text-zinc-300 tabular-nums whitespace-nowrap">
+                      <td className="px-4 text-right text-[13px] text-[var(--text-secondary)] tabular-nums whitespace-nowrap">
                         {formatTokenPrice(trade.entryPrice)}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono text-xs text-zinc-200 tabular-nums whitespace-nowrap">
+                      <td className="px-4 text-right text-[14px] text-[var(--text-primary)] tabular-nums whitespace-nowrap">
                         {formatTokenPrice(trade.exitPrice)}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono text-xs text-zinc-300 tabular-nums whitespace-nowrap">
+                      <td className="px-4 text-right text-[13px] text-[var(--text-secondary)] tabular-nums whitespace-nowrap">
                         {formatUsd(trade.sizeUsd)}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono text-xs text-zinc-500 tabular-nums whitespace-nowrap">
+                      <td className="px-4 text-right text-[13px] text-[var(--text-tertiary)] tabular-nums whitespace-nowrap">
                         {formatUsd(trade.feesUsd)}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono text-xs text-zinc-400 tabular-nums whitespace-nowrap">
+                      <td className="px-4 text-right text-[13px] text-[var(--text-secondary)] tabular-nums whitespace-nowrap">
                         {formatDuration(trade.holdDurationMs)}
                       </td>
-                      <td className="py-3 px-4 text-xs text-zinc-300 whitespace-nowrap">
+                      <td className="px-4 text-[13px] text-[var(--text-secondary)] whitespace-nowrap">
                         {formatExitReason(trade.exitReason)}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono text-xs tabular-nums whitespace-nowrap">
+                      <td className="px-5 text-right tabular-nums whitespace-nowrap">
                         <div
-                          className={`font-semibold ${
-                            isWin ? 'text-emerald-400' : 'text-red-400'
-                          }`}
+                          className="text-[14px] font-medium"
+                          style={{ color: isWin ? 'var(--gain)' : 'var(--loss)' }}
                         >
                           {formatSignedUsd(trade.pnlUsd)}
                         </div>
                         <div
-                          className={`text-[11px] ${
-                            isWin ? 'text-emerald-400/80' : 'text-red-400/80'
-                          }`}
+                          className="text-[12px]"
+                          style={{ color: isWin ? 'var(--gain)' : 'var(--loss)' }}
                         >
                           {formatPct(trade.pnlPct)}
                         </div>
@@ -280,7 +283,7 @@ export function HistoryPage() {
             </table>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 }

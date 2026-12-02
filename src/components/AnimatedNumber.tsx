@@ -11,7 +11,7 @@ export function AnimatedNumber({
   value,
   formatter,
   className = '',
-  durationMs = 420,
+  durationMs = 220,
 }: AnimatedNumberProps) {
   const [displayValue, setDisplayValue] = useState(value);
   const previousRef = useRef(value);
@@ -40,8 +40,7 @@ export function AnimatedNumber({
     const step = (now: number) => {
       const elapsed = now - startTime;
       const progress = Math.min(1, elapsed / durationMs);
-      // Smooth easeOutExpo curve
-      const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+      const eased = 1 - Math.pow(1 - progress, 3);
       const current = startVal + (endVal - startVal) * eased;
       setDisplayValue(current);
 
@@ -59,5 +58,5 @@ export function AnimatedNumber({
     };
   }, [value, durationMs]);
 
-  return <span className={`font-mono tabular-nums ${className}`}>{formatter(displayValue)}</span>;
+  return <span className={`tabular-nums ${className}`}>{formatter(displayValue)}</span>;
 }

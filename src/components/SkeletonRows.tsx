@@ -1,16 +1,12 @@
-export function KpiSkeletonGrid() {
+export function DashboardHeroSkeleton() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-      {[0, 1, 2, 3].map((i) => (
-        <div
-          key={i}
-          className="rounded-xl border border-white/[0.08] bg-[#111216] p-5 animate-pulse"
-        >
-          <div className="h-3.5 w-24 rounded bg-zinc-800 mb-3" />
-          <div className="h-7 w-32 rounded bg-zinc-800/80 mb-2" />
-          <div className="h-3 w-20 rounded bg-zinc-800/60" />
-        </div>
-      ))}
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <div className="h-3.5 w-24 rounded-md skeleton-shimmer" />
+        <div className="h-12 w-56 rounded-lg skeleton-shimmer" />
+        <div className="h-4 w-40 rounded-md skeleton-shimmer" />
+      </div>
+      <div className="h-[240px] w-full rounded-[12px] skeleton-shimmer" />
     </div>
   );
 }
@@ -19,12 +15,12 @@ export function TableSkeletonRows({ rows = 6, cols = 6 }: { rows?: number; cols?
   return (
     <>
       {Array.from({ length: rows }).map((_, rIdx) => (
-        <tr key={rIdx} className="border-b border-white/[0.06] animate-pulse">
+        <tr key={rIdx} className="h-[54px] border-b border-[var(--border-hairline)]">
           {Array.from({ length: cols }).map((__, cIdx) => (
-            <td key={cIdx} className="px-4 py-3.5">
+            <td key={cIdx} className="px-4 py-3">
               <div
-                className={`h-4 rounded bg-zinc-800/70 ${
-                  cIdx === 0 ? 'w-24' : cIdx === cols - 1 ? 'w-16 ml-auto' : 'w-16'
+                className={`h-3.5 rounded-md skeleton-shimmer ${
+                  cIdx === 0 ? 'w-24' : cIdx === cols - 1 ? 'w-14 ml-auto' : 'w-16 ml-auto'
                 }`}
               />
             </td>

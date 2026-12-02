@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { Toaster } from 'sonner';
 import { AppShell } from './components/AppShell';
@@ -15,7 +15,6 @@ export default function App() {
   const demoSpeed = useTradingStore((s) => s.demoSpeed);
   const refreshMarketAndTick = useTradingStore((s) => s.refreshMarketAndTick);
 
-  // Initial fetch + periodic bot/market loop
   useEffect(() => {
     refreshMarketAndTick(false);
   }, [refreshMarketAndTick]);
@@ -30,15 +29,15 @@ export default function App() {
   }, [demoSpeed, refreshMarketAndTick]);
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <AppShell activeTab={activeTab} onSelectTab={setActiveTab}>
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, y: 6 }}
+            initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, y: -3 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           >
             {activeTab === 'dashboard' && <DashboardPage onNavigate={setActiveTab} />}
             {activeTab === 'market' && <MarketPage />}
@@ -51,16 +50,19 @@ export default function App() {
       <TokenDetailDrawer />
 
       <Toaster
-        theme="dark"
-        position="bottom-right"
+        position="bottom-center"
+        duration={3200}
         toastOptions={{
           style: {
-            background: '#14151A',
-            border: '1px solid rgba(255,255,255,0.1)',
-            color: '#F4F4F5',
+            background: 'var(--bg-surface)',
+            border: '1px solid var(--border-hairline)',
+            color: 'var(--text-primary)',
+            borderRadius: '12px',
+            boxShadow: '0 4px 16px rgba(0, 0, 0, 0.08)',
+            fontSize: '13px',
           },
         }}
       />
-    </>
+    </MotionConfig>
   );
 }
