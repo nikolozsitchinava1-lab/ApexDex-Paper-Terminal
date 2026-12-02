@@ -1,0 +1,6 @@
+{
+  "name": "ApexDex Paper Terminal",
+  "description": "Autonomous DexScreener paper trading bot dashboard with live market scanning, rule-based token scoring, simulated execution, and real-time portfolio analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
